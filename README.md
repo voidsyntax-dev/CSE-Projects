@@ -6,20 +6,17 @@ A collection of computer science projects spanning reinforcement learning and fu
 
 ### SkillSetu
 
-SkillSetu is an AI-powered learning platform that gives engineering students a structured path from learning to employability. It maps each target career to the skills it needs, breaks those skills into subskills, and attaches curated resources and practice tasks to each one.
+SkillSetu is a learning platform that maps engineering careers to the subjects and subskills they require, then helps students master them. It covers 10 engineering branches and 36 careers.
 
-The platform is built in layers:
+The current version has its own repository: [voidsyntax-dev/SkillSetu](https://github.com/voidsyntax-dev/SkillSetu) ([live app](https://skillsetu-aevh.onrender.com)). The `SkillSetu/` folder here holds an earlier version.
 
-1. **Career roadmaps:** Each engineering role has a roadmap of required skills, shown as an interactive dependency graph built with D3.
-2. **Subskills and resources:** Skills break down into subskills, each with hand-picked resources tagged by difficulty.
-3. **Practice:** Scenario-based multiple-choice tasks test each subskill. Every attempt is logged with its time and accuracy.
-4. **Mastery tracking:** A mastery score combines difficulty, consistency, and accuracy. A decay engine lowers mastery over time following a forgetting curve, mastery = m × e^(−λt).
-5. **Recommendations:** Daily practice is prioritised by decay risk, and extra resources are suggested when performance drops.
-6. **Career readiness:** A career fit score estimates readiness for target roles, and internship eligibility updates as mastery grows. A proof vault collects achievements into a skill portfolio.
+1. **Career roadmaps:** Each career lists its required skills with importance weights, and a prerequisite graph shows the order to learn them.
+2. **Practice:** Adaptive practice, numerical problems, flashcards, timed mock tests and GATE-style mocks.
+3. **Mastery tracking:** Scores rise with correct answers and fade on a forgetting curve when a topic is not revisited, which drives a revision queue.
+4. **Career outcomes:** A career fit score, gap analysis, proofs of mastery, a public portfolio and a resume generator.
+5. **AI mentor (optional):** Claude explains topics and wrong answers, with a built-in offline fallback when no API key is set.
 
-An AI layer built on Gemini provides mentor, tutor, and recruiter assistants. A dashboard shows activity heatmaps, a mastery radar, and weekly progress, with streaks and badges to keep students practising.
-
-**Stack:** Next.js (React 19), Prisma with PostgreSQL, NextAuth.js, D3.js and Recharts, Tailwind CSS and Framer Motion, Gemini API.
+**Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Prisma with SQLite, Anthropic SDK (optional).
 
 ---
 
@@ -49,7 +46,7 @@ The workflow runs in stages:
 ```
 CSE-Projects/
 ├── Lunar Lander/    # Notebook, trained PPO models, landing video
-├── SkillSetu/       # Next.js web application
+├── SkillSetu/       # Earlier version of the web application
 ├── LICENSE
 └── README.md
 ```
@@ -57,4 +54,4 @@ CSE-Projects/
 ## Requirements
 
 - **Lunar Lander:** Python 3 and SWIG. The Python packages (`gymnasium[box2d]`, `stable-baselines3`, `imageio`, `imageio-ffmpeg`) are installed in the notebook's first cell.
-- **SkillSetu:** Node.js and npm, a PostgreSQL or SQLite database, and a Gemini API key in the environment file (`npm install`, then `npm run dev`).
+- **SkillSetu:** Node.js 20 or later and npm. An Anthropic API key is optional. Setup steps are in the [standalone repository](https://github.com/voidsyntax-dev/SkillSetu#getting-started).

@@ -22,6 +22,18 @@ Both models solve the environment on average.
 - **Final model:** a marginally higher reward in calm conditions.
 - **Centring goal:** only partly achieved. About half of all episodes end with a landing on the pad, and about one in ten on the centre.
 
+## Notebook and script: two starting points
+
+The repository has two versions of the training step. They share the reward wrapper, the callbacks, the evaluation code and the video recording, and differ in where training starts:
+
+| | `Lunar Lander PPO.ipynb` | `train_lander.py` |
+|---|---|---|
+| Starting model | New model: `PPO('MlpPolicy', train_env, seed=0)` | Loads an earlier checkpoint: `PPO.load('ppo_lunar_distfocus', env=train_env)` |
+| Training | Up to 1M steps from scratch | Up to 1M **additional** steps on top of that checkpoint |
+| Wind robustness test | Included | Not included |
+
+**All results in this README come from the notebook run**, which starts from scratch. `train_lander.py` continues from `ppo_lunar_distfocus`, a checkpoint that is not included in this repository, so the script stops with a file-not-found error unless you supply that file. To train from scratch with the script, replace the `PPO.load(...)` line with the notebook's `PPO('MlpPolicy', ...)` line.
+
 ## Getting started
 
 ### Requirements
@@ -54,7 +66,9 @@ On the original hardware, training took about 39 minutes, evaluation about 1.5 m
 
 > **Note:** The robustness cell needs an updated `evaluate()` function before it will run. A drop-in replacement is given in [Known issues and caveats](#known-issues-and-caveats).
 
-### Using the trained models
+### Using a trained model
+
+The saved models are not stored in the repository. Running the notebook creates them.
 
 ```python
 import gymnasium as gym
@@ -90,9 +104,14 @@ Always evaluate on a plain `gym.make("LunarLander-v3", continuous=True)` environ
 ```
 .
 ├── Lunar Lander PPO.ipynb     # full pipeline: wrapper, training, evaluation, video, robustness
-├── best_final/
-│   └── best_model.zip         # best checkpoint selected by EvalCallback (750k steps)
+├── train_lander.py            # script version that continues from an earlier checkpoint
+├── manual_lander.py           # fly the lander yourself with the keyboard
+└── Readme.md
+
+Created by running the notebook:
+├── best_final/best_model.zip  # best checkpoint selected by EvalCallback (750k steps)
 ├── ppo_lunar_final.zip        # model at the end of training (1,001,472 steps)
+└── videos/final_landing.mp4   # one recorded landing
 ```
 
 ## The environment
@@ -321,7 +340,7 @@ Both saved models were evaluated on 200 fixed seeds (0–199) on the unmodified 
 
 ## Demo video
 
-`videos/final_landing.mp4` shows the best checkpoint landing on seed 0, recorded at 50 fps.
+The notebook records `videos/final_landing.mp4`, which shows the best checkpoint landing on seed 0 at 50 fps.
 
 GitHub READMEs can't play MP4 files inline. To embed the landing in this page, convert it to a GIF:
 
@@ -336,7 +355,7 @@ Then add `![Landing demo](videos/final_landing.gif)` to this README.
 | Issue | Details and fix |
 |---|---|
 | The robustness cell fails as saved | It calls `evaluate(path, enable_wind=..., wind_power=...)` and reads a dict (`r['mean']`, `r['pad']`, ...). The saved `evaluate()` accepts only `path` and `n_seeds`, prints its results, and returns the model. The execution counter jumps from 6 to 9, so the matching version was in cells that were later deleted. Use the drop-in replacement below. |
-| The notebook intro is out of date | The intro mentions "up to 1M extra steps", but training starts from a fresh model. `reset_num_timesteps=False` is a leftover that has no effect on a new model. Update the markdown and drop the argument. |
+| The notebook intro describes the script's setup | The intro mentions "up to 1M extra steps", which is true of `train_lander.py` but not of the notebook's training cell, which starts from a fresh model. There, `reset_num_timesteps=False` has no effect. |
 | "Median \|x\| at landing" is misnamed | It is computed over all episodes, not just landings. Rename it to "median final \|x\|", or filter to landed episodes. |
 | "Fuel" is not real fuel | It sums absolute action values, including the dead zones where engines don't fire. To measure real fuel, compute `m_power` and `s_power` the same way the wrapper does. |
 | Landing detection is a heuristic | The check uses leg contact plus a positive last-step reward. A timed-out episode resting on its legs could be counted as a landing. A stricter check is `terminated and r > 0`, since the environment returns exactly +100 when the lander comes to rest. |
